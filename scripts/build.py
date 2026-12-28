@@ -85,6 +85,53 @@ def nav(aktif: str, root: str) -> str:
     return "\n        ".join(tautan)
 
 
+def kaki(root: str) -> str:
+    galeri = f"{root}/galeri.html"
+    return f"""<footer class="kaki">
+    <div class="kaki-dalam">
+      <div class="kaki-kisi">
+        <section>
+          <h2>Tentang Pustaka</h2>
+          <p>Pustaka Baihe adalah katalog baca yang rapi untuk 10.205 novel GL dari 52shuku, dengan rak tematik dan sinopsis Indonesia yang panjang.</p>
+          <span class="kaki-bahasa">🌐 Bahasa Indonesia</span>
+        </section>
+        <section>
+          <h2>Tautan Cepat</h2>
+          <ul>
+            <li><a href="{galeri}">Semua Novel</a></li>
+            <li><a href="{galeri}?halaman=1-100">1–100 Halaman</a></li>
+            <li><a href="{galeri}?halaman=101-200">101–200 Halaman</a></li>
+            <li><a href="{galeri}?halaman=201-300">201–300 Halaman</a></li>
+            <li><a href="{galeri}?halaman=301">301+ Halaman</a></li>
+          </ul>
+        </section>
+        <section>
+          <h2>Kategori Populer</h2>
+          <ul>
+            <li><a href="{galeri}?q=Yuri%20modern">Modern</a></li>
+            <li><a href="{root}/rak/putri-mahkota-istana.html">Istana &amp; Sejarah</a></li>
+            <li><a href="{root}/rak/melawan-takdir-kultivasi.html">Kultivasi &amp; Xianxia</a></li>
+            <li><a href="{galeri}?q=Dunia%20hiburan">Hiburan</a></li>
+            <li><a href="{galeri}?q=Fantasi">Fantasi</a></li>
+          </ul>
+        </section>
+        <section>
+          <h2>Situs Kita</h2>
+          <ul>
+            <li><a href="https://benzenbu.github.io/baihe-book/">Pustaka Baihe</a></li>
+            <li><a href="https://benzenbu.github.io/baihe-bingo/">Pustaka &amp; Game 52shuku</a></li>
+            <li><a href="https://www.52shuku.net/gl/">52shuku.net (GL)</a></li>
+          </ul>
+        </section>
+      </div>
+      <div class="kaki-bawah">
+        <p>© 2026 Pustaka Baihe · Arsip Pribadi (noindex, nofollow)</p>
+        <a href="#atas">Kembali ke Atas ↑</a>
+      </div>
+    </div>
+  </footer>"""
+
+
 def kerangka(*, title: str, aktif: str, root: str, body: str, scripts: list[str], extra_head: str = "") -> str:
     script_tags = "\n  ".join(f'<script src="{root}/assets/{name}"></script>' for name in scripts)
     return f"""<!DOCTYPE html>
@@ -98,7 +145,7 @@ def kerangka(*, title: str, aktif: str, root: str, body: str, scripts: list[str]
   <link rel="stylesheet" href="{root}/assets/pustaka.css">
   {extra_head}
 </head>
-<body>
+<body id="atas">
   <a class="lewati" href="#isi">Lewati ke isi</a>
   <header class="bilah">
     <a class="merek" href="{root}/index.html">
@@ -112,9 +159,7 @@ def kerangka(*, title: str, aktif: str, root: str, body: str, scripts: list[str]
   <main id="isi" class="bungkus">
     {body}
   </main>
-  <footer class="kaki bungkus">
-    Katalog statis novel GL dari 52shuku. Sinopsis panjang dimuat saat buku dibuka.
-  </footer>
+  {kaki(root)}
   {script_tags}
 </body>
 </html>

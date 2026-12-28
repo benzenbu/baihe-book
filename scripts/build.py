@@ -224,7 +224,7 @@ def bangun() -> None:
             desc = shelf["desc"]
             rak_nama[slug] = {"label": label, "desc": desc, "count": len(ids)}
             rak_items.append(
-                "<a class=\"rak-tautan\" href=\"./rak/{slug}.html\"><b>{label}</b><span>{desc}</span><em>{count} novel</em></a>".format(
+                "<a class=\"rak-tautan\" href=\"./rak/{slug}.html\"><span class=\"rak-atas\"><b>{label}</b><em>{count} novel</em></span><span class=\"rak-desk\">{desc}</span></a>".format(
                     slug=html.escape(slug),
                     label=html.escape(label),
                     desc=html.escape(desc),
@@ -232,9 +232,10 @@ def bangun() -> None:
                 )
             )
             rak_halaman.append((slug, label, desc, len(ids), ids, bagian["section"]))
+        terbuka = nomor_bagian == 1
         bagian_html.append(
-            f"""<section class="bagian" id="{sid}">
-        <button type="button" class="bagian-kepala" aria-expanded="false">
+            f"""<section class="bagian{' buka' if terbuka else ''}" id="{sid}">
+        <button type="button" class="bagian-kepala" aria-expanded="{'true' if terbuka else 'false'}">
           <span class="bagian-nomor">{nomor_bagian}</span>
           <span><h2>{html.escape(bagian["section"])}</h2><p>{html.escape(bagian["desc"])}</p></span>
           <span class="bagian-panah" aria-hidden="true">+</span>
@@ -402,23 +403,23 @@ def bangun() -> None:
     n_penulis = len(penulis_keluar)
     body_index = f"""
     <section class="hero">
-      <p class="kicker">Katalog editorial</p>
+      <p class="kicker">Katalog novel GL</p>
       <h1 class="judul-besar">Pustaka Baihe</h1>
-      <p class="lead">Jelajahi novel GL 52shuku lewat rak tematik, galeri utuh, etalase penulis, dan pencarian novel mirip. Setiap judul menyimpan sinopsis Indonesia yang panjang.</p>
+      <p class="lead">Cari rak tematik, lalu buka sinopsis lengkap tiap novel.</p>
       <div class="statistik">
-        <div><b>10.205</b><span>novel unik</span></div>
-        <div><b>140</b><span>rak tematik</span></div>
-        <div><b>28</b><span>kelompok</span></div>
+        <span><b>10.205</b> novel</span>
+        <span><b>140</b> rak</span>
+        <span><b>28</b> kelompok</span>
       </div>
-    </section>
-    <section class="pintu">
-      <a href="./galeri.html"><span class="label">Galeri</span><h2>Katalog tanpa sekat</h2><p>Semua 10.205 novel dalam satu rak, lengkap dengan saringan dan perbandingan.</p></a>
-      <a href="./penulis.html"><span class="label">Penulis</span><h2>Etalase penulis</h2><p>{n_penulis} penulis dengan tiga novel atau lebih, siap dibuka sebagai rak mini.</p></a>
-      <a href="./mirip.html"><span class="label">Mirip</span><h2>Cari novel mirip</h2><p>Tempel tautan 52shuku atau cari judul untuk melihat 40 tetangga terdekat.</p></a>
+      <nav class="pintu" aria-label="Pintasan katalog">
+        <a href="./galeri.html"><span class="label">Galeri</span><h2>Galeri</h2><p>Semua 10.205 novel dalam satu rak.</p></a>
+        <a href="./penulis.html"><span class="label">Penulis</span><h2>Penulis</h2><p>{n_penulis} penulis dengan tiga novel atau lebih.</p></a>
+        <a href="./mirip.html"><span class="label">Mirip</span><h2>Cari Mirip</h2><p>Cari 40 novel terdekat dari tautan atau judul.</p></a>
+      </nav>
     </section>
     <section class="alat">
       <label for="cari-rak"><b>Cari rak</b></label>
-      <input class="cari-rak" id="cari-rak" type="search" placeholder="Ketik nama rak atau tema, misalnya istana, kiamat, atau kontrak">
+      <input class="cari-rak" id="cari-rak" type="search" placeholder="Cari rak, misalnya istana, kiamat, atau kontrak">
       <div class="pil-baris">{''.join(pil_html)}</div>
     </section>
     <div class="bagian-alat">

@@ -33,6 +33,17 @@
         kocok: "#kocok",
         batas: 30
       });
+      var params = new URLSearchParams(location.search);
+      var q = params.get("q");
+      var halaman = params.get("halaman");
+      if (q && P.$("#cari")) {
+        P.$("#cari").value = q;
+        P.$("#cari").dispatchEvent(new Event("input"));
+      }
+      if (halaman && P.$("#saring-halaman")) {
+        P.$("#saring-halaman").value = halaman;
+        P.$("#saring-halaman").dispatchEvent(new Event("change"));
+      }
     });
   }).catch(function (err) {
     P.$("#kisi").innerHTML = '<div class="pesan awas">Galeri gagal dimuat. Muat ulang halaman.</div>';

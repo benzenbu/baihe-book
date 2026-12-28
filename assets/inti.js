@@ -7,18 +7,18 @@
   var EMBER = 160;
   var POLA = ["folio", "pita", "orbit", "belah", "cap", "pita-bawah"];
   var PALET = [
-    { bg: "#0f6b6e", ink: "#f7f3ea", aksen: "#e8c9a0" },
-    { bg: "#115e59", ink: "#f4efe4", aksen: "#f0b7a8" },
-    { bg: "#d95d4a", ink: "#fff8f4", aksen: "#f3e0c4" },
-    { bg: "#1f3d4d", ink: "#f6f1e7", aksen: "#7dcdc8" },
-    { bg: "#8a4b32", ink: "#fff6ee", aksen: "#f0d2a8" },
-    { bg: "#245c4a", ink: "#f4f7f2", aksen: "#e7c27a" },
-    { bg: "#3d4f6f", ink: "#f5f2ea", aksen: "#e0a090" },
-    { bg: "#6d3b45", ink: "#fff5f2", aksen: "#e8c9a8" },
-    { bg: "#c46a3a", ink: "#fff8f1", aksen: "#f3e6c8" },
-    { bg: "#164e63", ink: "#f3f7f6", aksen: "#f0c9a0" },
-    { bg: "#3f5c3a", ink: "#f6f4ea", aksen: "#e7b089" },
-    { bg: "#7a3e2e", ink: "#fff6ef", aksen: "#d7eceb" }
+    { bg: "#0d9488", ink: "#ffffff", aksen: "#fde8e6" },
+    { bg: "#0f766e", ink: "#f0fdfa", aksen: "#f05a4f" },
+    { bg: "#f05a4f", ink: "#ffffff", aksen: "#ccfbf1" },
+    { bg: "#e85349", ink: "#fff7f6", aksen: "#99f6e4" },
+    { bg: "#0e7490", ink: "#ffffff", aksen: "#fecaca" },
+    { bg: "#155e75", ink: "#f0f9ff", aksen: "#5eead4" },
+    { bg: "#b45309", ink: "#fffbeb", aksen: "#99f6e4" },
+    { bg: "#9f1239", ink: "#fff1f2", aksen: "#5eead4" },
+    { bg: "#1d4ed8", ink: "#eff6ff", aksen: "#fda4af" },
+    { bg: "#0f766e", ink: "#ffffff", aksen: "#fdba74" },
+    { bg: "#115e59", ink: "#ecfdf5", aksen: "#fb7185" },
+    { bg: "#be123c", ink: "#ffffff", aksen: "#5eead4" }
   ];
 
   var bukuCache = {};

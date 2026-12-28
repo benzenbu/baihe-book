@@ -122,8 +122,9 @@ button { cursor: pointer; }
 }
 .kaki-kisi {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 28px 24px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 22px 18px;
+  align-items: start;
 }
 .kaki h2 {
   margin: 0 0 10px;
@@ -136,7 +137,7 @@ button { cursor: pointer; }
   color: #9FB1B5;
   font-size: 14px;
   line-height: 1.55;
-  max-width: 36ch;
+  max-width: 42ch;
 }
 .kaki-bahasa {
   display: inline-flex;
@@ -161,6 +162,7 @@ button { cursor: pointer; }
   text-decoration: none;
   font-weight: 700;
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 .kaki a:hover, .kaki a:focus-visible {
   color: #59B99D;
@@ -786,9 +788,6 @@ button { cursor: pointer; }
   .lead { font-size: 13px; }
 }
 
-@media (min-width: 640px) {
-  .kaki-kisi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (min-width: 720px) {
   .merek-teks span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
   .bilah { padding: 8px 18px; }
@@ -802,7 +801,10 @@ button { cursor: pointer; }
   .pintu a { padding: 8px 14px; }
 }
 @media (min-width: 980px) {
-  .kaki-kisi { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
+  .kaki-kisi {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: 28px 56px;
+  }
   .kisi-buku { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .penulis-kisi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

@@ -1,0 +1,20 @@
+{
+ "unique_novels": 10205,
+ "previous_unique": 10174,
+ "new_novels_added": 31,
+ "new_novels_merged_as_duplicates": 0,
+ "gaps_translated": 69,
+ "synopsis_id_long": {
+  "n": 10205,
+  "min": 248,
+  "median": 1437,
+  "mean": 1601.4,
+  "max": 13530,
+  "lt100": 0,
+  "empty": 0
+ },
+ "sections": 28,
+ "shelves": 140,
+ "on_shelf": 7672,
+ "gallery_only": 2533
+}

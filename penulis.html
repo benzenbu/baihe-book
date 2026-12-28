@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id" data-root=".">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Etalase Penulis · Pustaka Baihe</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/pustaka.css">
+  
+</head>
+<body>
+  <a class="lewati" href="#isi">Lewati ke isi</a>
+  <header class="bilah">
+    <a class="merek" href="./index.html">
+      <span class="merek-tanda">Bh</span>
+      <span class="merek-teks"><b>Pustaka Baihe</b><span>Katalog novel GL</span></span>
+    </a>
+    <nav class="nav" aria-label="Navigasi utama">
+        <a href="./index.html">Beranda</a>
+        <a href="./galeri.html">Galeri</a>
+        <a href="./penulis.html" aria-current="page">Penulis</a>
+        <a href="./mirip.html">Cari Mirip</a>
+    </nav>
+  </header>
+  <main id="isi" class="bungkus">
+    
+    <div class="halaman-kepala">
+      <p class="kicker">Penulis</p>
+      <h1>Etalase penulis</h1>
+      <p class="lead">Penulis dengan tiga novel atau lebih. Ketuk nama untuk membuka rak mini dan sinopsis lengkap.</p>
+    </div>
+    <section class="alat saring">
+      <div class="saring-baris">
+        <input class="tumbuh" id="cari" type="search" placeholder="Cari penulis, judul, atau genre" aria-label="Cari penulis">
+        <label for="saring-urut">Urutan</label>
+        <select id="saring-urut"></select>
+      </div>
+      <p class="hasil-info" id="hasil-info"></p>
+    </section>
+    <div class="penulis-kisi" id="kisi-penulis"></div>
+    <section class="mini-rak" id="mini-rak" hidden>
+      <div class="halaman-kepala">
+        <button type="button" class="tombol-garis" id="tutup-mini">Tutup rak mini</button>
+        <h2 id="mini-nama"></h2>
+        <p class="lead" id="mini-meta"></p>
+      </div>
+      <section class="alat saring">
+        <div class="saring-baris">
+          <input class="tumbuh" id="cari-buku" type="search" placeholder="Cari di rak penulis ini">
+          <button type="button" class="tombol" id="kocok">Kocok Sampul</button>
+        </div>
+        <div class="saring-baris">
+          <label for="saring-halaman">Ketebalan</label>
+          <select id="saring-halaman"></select>
+          <label for="saring-status">Status</label>
+          <select id="saring-status"></select>
+          <label for="saring-urut-buku">Urutan</label>
+          <select id="saring-urut-buku"></select>
+        </div>
+        <div>
+          <label>Tanpa Tag / Kata</label>
+          <div class="chip-baris" id="kecuali-chip"></div>
+          <div class="saring-baris">
+            <input class="tumbuh" id="kecuali-kata" type="text" placeholder="Kecualikan tag atau kata, pisahkan dengan koma">
+            <button type="button" class="tombol-garis" id="kecuali-reset">Reset</button>
+          </div>
+        </div>
+        <p class="hasil-info" id="hasil-buku"></p>
+      </section>
+      <div class="kisi-buku" id="kisi"></div>
+      <div id="sentinel" aria-hidden="true"></div>
+    </section>
+
+  </main>
+  <footer class="kaki bungkus">
+    Katalog statis novel GL dari 52shuku. Sinopsis panjang dimuat saat buku dibuka.
+  </footer>
+  <script src="./assets/inti.js"></script>
+  <script src="./assets/penulis.js"></script>
+</body>
+</html>

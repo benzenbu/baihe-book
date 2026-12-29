@@ -449,6 +449,7 @@ def bangun() -> None:
         ("kuno", "Rak Kuno", "Novel GL JJWXC berlatar kuno."),
         ("sejarah-fiktif", "Rak Sejarah Fiktif", "Novel GL JJWXC berlatar sejarah fiktif."),
         ("fantasi-masa-depan", "Rak Fantasi & Masa Depan", "Novel GL JJWXC berlatar fantasi dan masa depan."),
+        ("lainnya", "Rak Lainnya", "Novel GL JJWXC tanpa era yang tercatat."),
     ]
     rak_jj_html = "".join(
         "<a class=\"rak-tautan\" href=\"./istimewa/{slug}.html\"><span class=\"rak-atas\"><b>{nama}</b><em>{count} novel</em></span><span class=\"rak-desk\">{desk}</span></a>".format(

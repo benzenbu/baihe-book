@@ -294,6 +294,8 @@ def bangun_istimewa() -> dict:
         kunci = kunci_ganda(novel)
         if not kunci[0] or kunci in terlihat:
             continue
+        if slug_era(novel) == "lainnya":
+            continue
         terlihat.add(kunci)
         unik.append(novel)
 

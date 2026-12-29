@@ -6,24 +6,37 @@ from __future__ import annotations
 import gzip
 import html
 import json
+import shutil
 from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "source" / "jjwxc_gl_special_shelf.json.gz"
 DETAIL_EMBER = 40
+CARI_EMBER = 1200
+MUSIM_BATAS = 1000
 
 ERA_RAK = [
     ("modern", "Modern", "Rak Modern", "Novel GL JJWXC berlatar modern."),
     ("kuno", "Kuno", "Rak Kuno", "Novel GL JJWXC berlatar kuno."),
     ("sejarah-fiktif", "Sejarah fiktif", "Rak Sejarah Fiktif", "Novel GL JJWXC berlatar sejarah fiktif."),
     ("fantasi-masa-depan", "Fantasi & masa depan", "Rak Fantasi & Masa Depan", "Novel GL JJWXC berlatar fantasi dan masa depan."),
+    ("lainnya", "Tidak ditentukan", "Rak Lainnya", "Novel GL JJWXC tanpa era yang tercatat."),
 ]
 
 SUDUT = {
     "不明视角": "Sudut pandang tidak tercatat",
     "双视角视角": "Dua sudut pandang",
     "": "Sudut pandang tidak tercatat",
+}
+
+ERA_KE_SLUG = {
+    "Modern": "modern",
+    "Kuno": "kuno",
+    "Sejarah fiktif": "sejarah-fiktif",
+    "Fantasi & masa depan": "fantasi-masa-depan",
+    "Tidak ditentukan": "lainnya",
+    "": "lainnya",
 }
 
 
@@ -60,6 +73,14 @@ def popularitas(novel: dict) -> tuple:
     return (-int(novel.get("score") or 0), -int(novel.get("favorites") or 0), str(novel.get("novel_id") or ""))
 
 
+def slug_era(novel: dict) -> str:
+    era_id = (novel.get("era_id") or "").strip()
+    era = (novel.get("era") or "").strip()
+    if not era or era_id in ("", "Tidak ditentukan", "?"):
+        return "lainnya"
+    return ERA_KE_SLUG.get(era_id, "lainnya")
+
+
 def kartu(novel: dict, ember: int, rak: str) -> dict:
     return {
         "i": str(novel["novel_id"]),
@@ -72,7 +93,7 @@ def kartu(novel: dict, ember: int, rak: str) -> dict:
         "w": int(novel.get("word_count") or 0),
         "c": int(novel.get("chapter_count") or 0),
         "s": novel.get("status") or "",
-        "e": novel.get("era_id") or "",
+        "e": novel.get("era_id") or "Tidak ditentukan",
         "v": sudut_tampil(novel.get("viewpoint_id") or ""),
         "g": novel.get("tags_id") or [],
         "f": int(novel.get("favorites") or 0),
@@ -101,7 +122,7 @@ def detail(novel: dict) -> dict:
         "w": int(novel.get("word_count") or 0),
         "c": int(novel.get("chapter_count") or 0),
         "s": novel.get("status") or "",
-        "e": novel.get("era_id") or "",
+        "e": novel.get("era_id") or "Tidak ditentukan",
         "v": sudut_tampil(novel.get("viewpoint_id") or ""),
         "g": novel.get("tags_id") or [],
         "f": int(novel.get("favorites") or 0),
@@ -202,9 +223,10 @@ def saring_html(placeholder: str) -> str:
 """
 
 
-def rak_tertutup(slug: str, nama: str, jumlah: int, desk: str, extra: str = "") -> str:
+def rak_tertutup(slug: str, nama: str, jumlah: int, desk: str, extra: str = "", berkas: str = "") -> str:
+    data_berkas = f' data-berkas="{html.escape(berkas)}"' if berkas else ""
     return f"""
-      <section class="bagian rak-jj" id="rak-{html.escape(slug)}" data-rak="{html.escape(slug)}">
+      <section class="bagian rak-jj" id="rak-{html.escape(slug)}" data-rak="{html.escape(slug)}"{data_berkas}>
         <button type="button" class="bagian-kepala" aria-expanded="false">
           <span class="bagian-nomor">JJ</span>
           <span><h2>{html.escape(nama)}</h2><p>{html.escape(desk)} · {angka(jumlah)} novel</p></span>
@@ -217,6 +239,48 @@ def rak_tertutup(slug: str, nama: str, jumlah: int, desk: str, extra: str = "") 
           <div class="sentinel" id="sentinel-{html.escape(slug)}" aria-hidden="true"></div>
         </div>
       </section>"""
+
+
+def rak_musim_tautan(slug: str, nama: str, jumlah: int, desk: str, musim: list[dict], prefix: str) -> str:
+    tautan = []
+    for item in musim:
+        tautan.append(
+            "<a class=\"rak-tautan\" href=\"{href}\"><span class=\"rak-atas\"><b>{nama}</b><em>{count} novel</em></span>"
+            "<span class=\"rak-desk\">Novel terpopuler lebih dulu. Ketuk untuk membuka musim ini.</span></a>".format(
+                href=html.escape(f"{prefix}{item['slug']}.html"),
+                nama=html.escape(item["nama"]),
+                count=angka(item["n"]),
+            )
+        )
+    return f"""
+      <section class="bagian rak-jj rak-musim-pintu" id="rak-{html.escape(slug)}" data-rak="{html.escape(slug)}" data-musim="1">
+        <button type="button" class="bagian-kepala" aria-expanded="false">
+          <span class="bagian-nomor">JJ</span>
+          <span><h2>{html.escape(nama)}</h2><p>{html.escape(desk)} · {angka(jumlah)} novel · {len(musim)} musim</p></span>
+          <span class="bagian-panah" aria-hidden="true">+</span>
+        </button>
+        <div class="bagian-isi">
+          {''.join(tautan)}
+        </div>
+      </section>"""
+
+
+def pecah_musim(slug: str, nama: str, isi: list[dict]) -> list[dict]:
+    if len(isi) <= MUSIM_BATAS:
+        return []
+    musim = []
+    for i in range(0, len(isi), MUSIM_BATAS):
+        nomor = (i // MUSIM_BATAS) + 1
+        potong = isi[i : i + MUSIM_BATAS]
+        musim.append({
+            "slug": f"{slug}-musim-{nomor}",
+            "nama": f"{nama} · Musim {nomor}",
+            "n": len(potong),
+            "buku": potong,
+            "induk": slug,
+            "nomor": nomor,
+        })
+    return musim
 
 
 def bangun_istimewa() -> dict:
@@ -233,10 +297,6 @@ def bangun_istimewa() -> dict:
         terlihat.add(kunci)
         unik.append(novel)
 
-    if len(unik) != 4372:
-        # Tetap lanjut jika sumber sudah unik; angka akhir dilaporkan.
-        pass
-
     for i, novel in enumerate(unik):
         novel["_ember"] = i // DETAIL_EMBER
         novel["_idx"] = i
@@ -247,70 +307,91 @@ def bangun_istimewa() -> dict:
 
     rak_isi: dict[str, list[dict]] = {"penulis-favorit": favorit}
     for slug, era_id, _nama, _desk in ERA_RAK:
-        kelompok = [n for n in lain if (n.get("era_id") or "") == era_id]
+        if slug == "lainnya":
+            kelompok = [n for n in lain if slug_era(n) == "lainnya"]
+        else:
+            kelompok = [n for n in lain if slug_era(n) == slug]
         kelompok.sort(key=popularitas)
         rak_isi[slug] = kelompok
 
     data_dir = ROOT / "data" / "istimewa"
     if data_dir.exists():
-        for path in data_dir.rglob("*"):
-            if path.is_file():
-                path.unlink()
+        shutil.rmtree(data_dir)
+    halaman_dir = ROOT / "istimewa"
+    if halaman_dir.exists():
+        shutil.rmtree(halaman_dir)
+    halaman_dir.mkdir(parents=True, exist_ok=True)
 
     ember_detail: dict[int, dict] = defaultdict(dict)
     kartu_semua = []
     for novel in unik:
-        rak = "penulis-favorit" if novel.get("is_favorite_author") else {
-            "Modern": "modern",
-            "Kuno": "kuno",
-            "Sejarah fiktif": "sejarah-fiktif",
-            "Fantasi & masa depan": "fantasi-masa-depan",
-        }.get(novel.get("era_id") or "", "modern")
+        rak = "penulis-favorit" if novel.get("is_favorite_author") else slug_era(novel)
         item = kartu(novel, novel["_ember"], rak)
         kartu_semua.append(item)
         ember_detail[novel["_ember"]][str(novel["novel_id"])] = detail(novel)
 
-    tulis_json(data_dir / "cari.json", kartu_semua)
+    cari_ember = (len(kartu_semua) + CARI_EMBER - 1) // CARI_EMBER
+    for e in range(cari_ember):
+        tulis_json(data_dir / "cari" / f"{e:02d}.json", kartu_semua[e * CARI_EMBER : (e + 1) * CARI_EMBER])
+    tulis_json(data_dir / "cari-manifest.json", {"n": len(kartu_semua), "ember": cari_ember})
+
     for e, data in ember_detail.items():
         tulis_json(data_dir / "detail" / f"{e:02d}.json", data)
 
-    rak_meta = []
     penulis_url = "https://m.jjwxc.net/wapauthor/1272840"
-    rak_meta.append({
-        "slug": "penulis-favorit",
-        "nama": "Penulis Favorit: 洛小湃",
-        "desk": "Lima belas karya 洛小湃 di JJWXC.",
-        "n": len(favorit),
-        "unggulan": True,
-        "penulis_url": penulis_url,
-        "berkas": "data/istimewa/rak/penulis-favorit.json",
-    })
-    tulis_json(data_dir / "rak" / "penulis-favorit.json", {
-        "slug": "penulis-favorit",
-        "n": len(favorit),
-        "buku": [kartu(n, n["_ember"], "penulis-favorit") for n in favorit],
-    })
+    rak_meta = []
+    musim_semua = []
 
-    for slug, era_id, nama, desk in ERA_RAK:
-        isi = rak_isi[slug]
-        rak_meta.append({
+    def simpan_rak(slug: str, nama: str, desk: str, isi: list[dict], **extra) -> dict:
+        kartu_rak = [kartu(n, n["_ember"], slug) for n in isi]
+        musim = pecah_musim(slug, nama, isi)
+        meta = {
             "slug": slug,
             "nama": nama,
             "desk": desk,
             "n": len(isi),
-            "era_id": era_id,
             "unggulan": False,
-            "berkas": f"data/istimewa/rak/{slug}.json",
-        })
-        tulis_json(data_dir / "rak" / f"{slug}.json", {
-            "slug": slug,
-            "n": len(isi),
-            "buku": [kartu(n, n["_ember"], slug) for n in isi],
-        })
+            "musim": [],
+            **extra,
+        }
+        if musim:
+            for item in musim:
+                kartu_musim = [kartu(n, n["_ember"], item["slug"]) for n in item["buku"]]
+                tulis_json(data_dir / "rak" / f"{item['slug']}.json", {
+                    "slug": item["slug"],
+                    "n": item["n"],
+                    "buku": kartu_musim,
+                })
+                meta["musim"].append({
+                    "slug": item["slug"],
+                    "nama": item["nama"],
+                    "n": item["n"],
+                    "berkas": f"data/istimewa/rak/{item['slug']}.json",
+                })
+                musim_semua.append(item)
+        else:
+            meta["berkas"] = f"data/istimewa/rak/{slug}.json"
+            tulis_json(data_dir / "rak" / f"{slug}.json", {"slug": slug, "n": len(isi), "buku": kartu_rak})
+        rak_meta.append(meta)
+        return meta
+
+    simpan_rak(
+        "penulis-favorit",
+        "Penulis Favorit: 洛小湃",
+        "Lima belas karya 洛小湃 di JJWXC.",
+        favorit,
+        unggulan=True,
+        penulis_url=penulis_url,
+    )
+    for slug, era_id, nama, desk in ERA_RAK:
+        if slug == "lainnya" and not rak_isi[slug]:
+            continue
+        simpan_rak(slug, nama, desk, rak_isi[slug], era_id=era_id)
 
     manifest = {
         "n": len(unik),
         "ember": (len(unik) + DETAIL_EMBER - 1) // DETAIL_EMBER,
+        "cari_ember": cari_ember,
         "favorit": len(favorit),
         "penulis_url": penulis_url,
         "rak": rak_meta,
@@ -329,16 +410,24 @@ def bangun_istimewa() -> dict:
         len(favorit),
         "Rak unggulan penulis favorit",
         extra_fav,
+        "data/istimewa/rak/penulis-favorit.json",
     ))
-    for slug, _era, nama, desk in ERA_RAK:
-        rak_html.append(rak_tertutup(slug, nama, len(rak_isi[slug]), desk))
+    for meta in rak_meta:
+        if meta["slug"] == "penulis-favorit":
+            continue
+        if meta["musim"]:
+            rak_html.append(rak_musim_tautan(meta["slug"], meta["nama"], meta["n"], meta["desk"], meta["musim"], "istimewa/"))
+        else:
+            rak_html.append(rak_tertutup(
+                meta["slug"], meta["nama"], meta["n"], meta["desk"], "", meta.get("berkas") or ""
+            ))
 
     body_hub = f"""
     <div class="halaman-kepala">
       <p class="remah"><a href="./index.html">Beranda</a> · Rak Istimewa</p>
       <p class="kicker">Koleksi terpisah</p>
       <h1>Rak Istimewa: JJWXC GL</h1>
-      <p class="lead">{angka(len(unik))} novel GL dari JJWXC yang tidak masuk katalog 52shuku. Ketuk rak untuk membukanya. Sinopsis dimuat saat buku dibuka.</p>
+      <p class="lead">{angka(len(unik))} novel GL dari JJWXC yang tidak masuk katalog 52shuku. Ketuk rak untuk membukanya. Rak yang panjang dibagi menjadi musim. Sinopsis dimuat saat buku dibuka.</p>
     </div>
     {saring_html("Cari judul Tionghoa, judul Indonesia, penulis, atau tag")}
     <div id="hasil-cari" hidden>
@@ -364,18 +453,65 @@ def bangun_istimewa() -> dict:
         ),
     )
 
-    halaman_dir = ROOT / "istimewa"
-    halaman_dir.mkdir(parents=True, exist_ok=True)
     for meta in rak_meta:
         slug = meta["slug"]
-        extra = f'<script>window.ISTIMEWA={{mode:"rak",akar:"..",slug:{json.dumps(slug)},data:"../data/istimewa/rak/{slug}.json"}};</script>'
         extra_penulis = ""
         if meta.get("unggulan"):
             extra_penulis = (
                 f'<p class="lead"><a href="{html.escape(penulis_url)}" target="_blank" rel="noopener noreferrer">'
                 f"Halaman penulis 洛小湃 di JJWXC</a></p>"
             )
-        body = f"""
+        if meta["musim"]:
+            extra = (
+                f'<script>window.ISTIMEWA={{mode:"musim",akar:"..",slug:{json.dumps(slug)},'
+                f'musim:{json.dumps([{"slug": m["slug"], "data": "../data/istimewa/rak/" + m["slug"] + ".json"} for m in meta["musim"]], ensure_ascii=False)}}};</script>'
+            )
+            musim_html = []
+            for item in meta["musim"]:
+                musim_html.append(rak_tertutup(
+                    item["slug"],
+                    item["nama"],
+                    item["n"],
+                    "Musim ini tertutup saat halaman dibuka",
+                    f'<p class="lead"><a href="./{html.escape(item["slug"])}.html">Buka halaman {html.escape(item["nama"])}</a></p>',
+                    f"../data/istimewa/rak/{item['slug']}.json",
+                ))
+            body = f"""
+    <div class="halaman-kepala">
+      <p class="remah"><a href="../index.html">Beranda</a> · <a href="../istimewa.html">Rak Istimewa: JJWXC GL</a></p>
+      <p class="kicker">Rak Istimewa</p>
+      <h1>{html.escape(meta["nama"])}</h1>
+      <p class="lead">{html.escape(meta["desk"])} · {angka(meta["n"])} novel. Rak ini dibagi menjadi musim. Setiap musim tertutup saat halaman dibuka.</p>
+    </div>
+    {saring_html("Cari judul, penulis, atau tag di rak ini")}
+    <div id="hasil-cari" hidden>
+      <div class="kisi-buku" id="kisi-cari"></div>
+      <div id="sentinel-cari" aria-hidden="true"></div>
+    </div>
+    <div class="bagian-alat">
+      <button type="button" class="tombol-garis" id="buka-semua">Buka semua</button>
+      <button type="button" class="tombol-garis" id="tutup-semua">Tutup semua</button>
+    </div>
+    <div id="daftar-rak-jj">
+      {''.join(musim_html)}
+    </div>
+"""
+            tulis_teks(
+                halaman_dir / f"{slug}.html",
+                kerangka(
+                    title=f"{meta['nama']} · Rak Istimewa · Pustaka Baihe",
+                    aktif="istimewa",
+                    root="..",
+                    body=body,
+                    extra_head=extra,
+                ),
+            )
+        else:
+            extra = (
+                f'<script>window.ISTIMEWA={{mode:"rak",akar:"..",slug:{json.dumps(slug)},'
+                f'data:"../data/istimewa/rak/{slug}.json"}};</script>'
+            )
+            body = f"""
     <div class="halaman-kepala">
       <p class="remah"><a href="../index.html">Beranda</a> · <a href="../istimewa.html">Rak Istimewa: JJWXC GL</a></p>
       <p class="kicker">Rak Istimewa</p>
@@ -384,12 +520,38 @@ def bangun_istimewa() -> dict:
       {extra_penulis}
     </div>
     {saring_html("Cari judul, penulis, atau tag di rak ini")}
-    {rak_tertutup(slug, meta["nama"], meta["n"], meta["desk"])}
+    {rak_tertutup(slug, meta["nama"], meta["n"], meta["desk"], "", f"../data/istimewa/rak/{slug}.json")}
+"""
+            tulis_teks(
+                halaman_dir / f"{slug}.html",
+                kerangka(
+                    title=f"{meta['nama']} · Rak Istimewa · Pustaka Baihe",
+                    aktif="istimewa",
+                    root="..",
+                    body=body,
+                    extra_head=extra,
+                ),
+            )
+
+    for item in musim_semua:
+        extra = (
+            f'<script>window.ISTIMEWA={{mode:"rak",akar:"..",slug:{json.dumps(item["slug"])},'
+            f'data:"../data/istimewa/rak/{item["slug"]}.json"}};</script>'
+        )
+        body = f"""
+    <div class="halaman-kepala">
+      <p class="remah"><a href="../index.html">Beranda</a> · <a href="../istimewa.html">Rak Istimewa: JJWXC GL</a> · <a href="./{html.escape(item["induk"])}.html">{html.escape(item["nama"].split(" · ")[0])}</a></p>
+      <p class="kicker">Rak Istimewa</p>
+      <h1>{html.escape(item["nama"])}</h1>
+      <p class="lead">{angka(item["n"])} novel, diurutkan dari yang paling populer. Rak tertutup saat halaman dibuka.</p>
+    </div>
+    {saring_html("Cari judul, penulis, atau tag di musim ini")}
+    {rak_tertutup(item["slug"], item["nama"], item["n"], "Musim rak JJWXC", "", f"../data/istimewa/rak/{item['slug']}.json")}
 """
         tulis_teks(
-            halaman_dir / f"{slug}.html",
+            halaman_dir / f"{item['slug']}.html",
             kerangka(
-                title=f"{meta['nama']} · Rak Istimewa · Pustaka Baihe",
+                title=f"{item['nama']} · Rak Istimewa · Pustaka Baihe",
                 aktif="istimewa",
                 root="..",
                 body=body,
@@ -400,8 +562,10 @@ def bangun_istimewa() -> dict:
     return {
         "n": len(unik),
         "rak": {item["slug"]: item["n"] for item in rak_meta},
+        "musim": {item["slug"]: item["n"] for item in musim_semua},
         "covers": sum(1 for n in unik if n.get("cover_url")),
         "ember": manifest["ember"],
+        "cari_ember": cari_ember,
     }
 
 

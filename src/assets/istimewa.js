@@ -62,7 +62,9 @@
 
   function muatRak(slug) {
     if (rakCache[slug]) return Promise.resolve(rakCache[slug]);
-    var url = cfg.mode === "rak" && cfg.data ? cfg.data : jalur("data/istimewa/rak/" + slug + ".json");
+    var bagian = document.getElementById("rak-" + slug);
+    var berkas = bagian && bagian.getAttribute("data-berkas");
+    var url = berkas || (cfg.mode === "rak" && cfg.data ? cfg.data : jalur("data/istimewa/rak/" + slug + ".json"));
     return P.ambilJson(url).then(function (data) {
       rakCache[slug] = data.buku || [];
       return rakCache[slug];
@@ -72,9 +74,36 @@
   function muatCari() {
     if (cariSemua) return Promise.resolve(cariSemua);
     if (cariJanji) return cariJanji;
-    cariJanji = P.ambilJson(jalur("data/istimewa/cari.json")).then(function (data) {
-      cariSemua = data || [];
-      return cariSemua;
+    if (cfg.musim && cfg.musim.length) {
+      cariJanji = Promise.all(cfg.musim.map(function (item) {
+        return P.ambilJson(item.data);
+      })).then(function (potongan) {
+        var buku = [];
+        potongan.forEach(function (data) { buku = buku.concat(data.buku || []); });
+        cariSemua = buku;
+        return cariSemua;
+      });
+      return cariJanji;
+    }
+    if (cfg.cari) {
+      cariJanji = P.ambilJson(cfg.cari).then(function (data) {
+        cariSemua = data.buku || data || [];
+        return cariSemua;
+      });
+      return cariJanji;
+    }
+    cariJanji = P.ambilJson(jalur("data/istimewa/cari-manifest.json")).then(function (manifest) {
+      var tugas = [];
+      for (var i = 0; i < manifest.ember; i++) {
+        var nama = (i < 10 ? "0" : "") + i;
+        tugas.push(P.ambilJson(jalur("data/istimewa/cari/" + nama + ".json")));
+      }
+      return Promise.all(tugas).then(function (potongan) {
+        var buku = [];
+        potongan.forEach(function (potong) { buku = buku.concat(potong); });
+        cariSemua = buku;
+        return cariSemua;
+      });
     });
     return cariJanji;
   }
@@ -363,14 +392,14 @@
   }
 
   function terapkanSaring() {
-    var perluCari = cfg.mode === "hub" && (kueri || filterHalaman !== "semua");
+    var perluCari = (cfg.mode === "hub" || cfg.mode === "musim") && (kueri || filterHalaman !== "semua");
     if (perluCari) {
       muatCari().then(gambarCari).catch(function () {
         P.$("#hasil-info").textContent = "Pencarian gagal dimuat.";
       });
       return;
     }
-    if (cfg.mode === "hub") gambarCari();
+    if (cfg.mode === "hub" || cfg.mode === "musim") gambarCari();
     Object.keys(rakState).forEach(function (slug) {
       if (rakState[slug] && rakState[slug].siap) gambarRak(slug);
     });
@@ -388,7 +417,7 @@
       var bagian = tombol.closest(".bagian");
       var buka = !bagian.classList.contains("buka");
       setBuka(bagian, buka);
-      if (buka) pasangRak(bagian.getAttribute("data-rak"));
+      if (buka && bagian.getAttribute("data-musim") !== "1") pasangRak(bagian.getAttribute("data-rak"));
     });
   });
 
@@ -397,7 +426,7 @@
   if (bukaSemua) bukaSemua.addEventListener("click", function () {
     P.$all(".rak-jj").forEach(function (bagian) {
       setBuka(bagian, true);
-      pasangRak(bagian.getAttribute("data-rak"));
+      if (bagian.getAttribute("data-musim") !== "1") pasangRak(bagian.getAttribute("data-rak"));
     });
   });
   if (tutupSemua) tutupSemua.addEventListener("click", function () {

@@ -384,6 +384,19 @@
       (b.x || []).forEach(function (url, idx) {
         tautan(url, "Tautan lain " + (idx + 1));
       });
+      var salin = document.createElement("button");
+      salin.type = "button";
+      salin.className = "tombol-garis";
+      salin.textContent = "Salin Tautan";
+      salin.addEventListener("click", function () {
+        var url = b.u || "";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () { toast("Tautan disalin"); }).catch(function () { toast("Tautan gagal disalin"); });
+        } else {
+          toast(url);
+        }
+      });
+      baca.appendChild(salin);
     }).catch(function (err) {
       $("#modal-sinopsis").textContent = "Sinopsis gagal dimuat. Coba lagi.";
       console.error(err);

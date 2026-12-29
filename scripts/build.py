@@ -14,6 +14,8 @@ from pathlib import Path
 
 import numpy as np
 
+from bangun_istimewa import bangun_istimewa
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "source"
 ASSETS_SRC = ROOT / "src" / "assets"
@@ -74,6 +76,7 @@ def path_kode(url: str) -> str:
 def nav(aktif: str, root: str) -> str:
     items = [
         ("index.html", "Beranda", "beranda"),
+        ("istimewa.html", "Rak Istimewa", "istimewa"),
         ("galeri.html", "Galeri", "galeri"),
         ("penulis.html", "Penulis", "penulis"),
         ("mirip.html", "Cari Mirip", "mirip"),
@@ -91,7 +94,7 @@ def kaki(root: str) -> str:
       <div class="kaki-kisi">
         <section>
           <h2>Tentang Pustaka</h2>
-          <p>Pustaka Baihe adalah katalog baca yang rapi untuk 10.205 novel GL dari 52shuku, dengan rak tematik dan sinopsis Indonesia yang panjang.</p>
+          <p>Pustaka Baihe adalah katalog baca yang rapi untuk 10.205 novel GL dari 52shuku, dengan rak tematik dan sinopsis Indonesia yang panjang. Rak Istimewa JJWXC GL berdiri terpisah.</p>
           <span class="kaki-bahasa">🌐 Bahasa Indonesia</span>
         </section>
         <section>
@@ -170,10 +173,13 @@ def bersihkan_keluaran() -> None:
         path = ROOT / name
         if path.exists():
             shutil.rmtree(path)
-    for name in ("index.html", "galeri.html", "penulis.html", "mirip.html", "robots.txt", ".nojekyll"):
+    for name in ("index.html", "galeri.html", "penulis.html", "mirip.html", "istimewa.html", "robots.txt", ".nojekyll"):
         path = ROOT / name
         if path.exists():
             path.unlink()
+    istimewa_dir = ROOT / "istimewa"
+    if istimewa_dir.exists():
+        shutil.rmtree(istimewa_dir)
 
 
 def salin_aset() -> None:
@@ -256,10 +262,9 @@ def bangun() -> None:
                 )
             )
             rak_halaman.append((slug, label, desc, len(ids), ids, bagian["section"]))
-        terbuka = nomor_bagian == 1
         bagian_html.append(
-            f"""<section class="bagian{' buka' if terbuka else ''}" id="{sid}">
-        <button type="button" class="bagian-kepala" aria-expanded="{'true' if terbuka else 'false'}">
+            f"""<section class="bagian" id="{sid}">
+        <button type="button" class="bagian-kepala" aria-expanded="false">
           <span class="bagian-nomor">{nomor_bagian}</span>
           <span><h2>{html.escape(bagian["section"])}</h2><p>{html.escape(bagian["desc"])}</p></span>
           <span class="bagian-panah" aria-hidden="true">+</span>
@@ -284,31 +289,40 @@ def bangun() -> None:
       <h1>{html.escape(label)}</h1>
       <p class="lead">{html.escape(desc)} · {count} novel</p>
     </div>
-    <section class="alat saring">
-      <div class="saring-baris">
-        <input class="tumbuh" id="cari" type="search" placeholder="Cari judul, penulis, atau tag di rak ini" aria-label="Cari di rak">
-        <button type="button" class="tombol" id="kocok">Kocok Sampul</button>
+    <section class="bagian" id="rak-lipat">
+      <button type="button" class="bagian-kepala" aria-expanded="false">
+        <span class="bagian-nomor">Rak</span>
+        <span><h2>Buka rak ini</h2><p>Ketuk untuk menampilkan {count} novel di rak ini.</p></span>
+        <span class="bagian-panah" aria-hidden="true">+</span>
+      </button>
+      <div class="bagian-isi">
+        <section class="alat saring">
+          <div class="saring-baris">
+            <input class="tumbuh" id="cari" type="search" placeholder="Cari judul, penulis, atau tag di rak ini" aria-label="Cari di rak">
+            <button type="button" class="tombol" id="kocok">Kocok Sampul</button>
+          </div>
+          <div class="saring-baris">
+            <label for="saring-halaman">Ketebalan</label>
+            <select id="saring-halaman"></select>
+            <label for="saring-status">Status</label>
+            <select id="saring-status"></select>
+            <label for="saring-urut">Urutan</label>
+            <select id="saring-urut"></select>
+          </div>
+          <div>
+            <label>Tanpa Tag / Kata</label>
+            <div class="chip-baris" id="kecuali-chip"></div>
+            <div class="saring-baris">
+              <input class="tumbuh" id="kecuali-kata" type="text" placeholder="Kecualikan tag atau kata, pisahkan dengan koma">
+              <button type="button" class="tombol-garis" id="kecuali-reset">Reset</button>
+            </div>
+          </div>
+          <p class="hasil-info" id="hasil-info"></p>
+        </section>
+        <div class="kisi-buku" id="kisi"></div>
+        <div id="sentinel" aria-hidden="true"></div>
       </div>
-      <div class="saring-baris">
-        <label for="saring-halaman">Ketebalan</label>
-        <select id="saring-halaman"></select>
-        <label for="saring-status">Status</label>
-        <select id="saring-status"></select>
-        <label for="saring-urut">Urutan</label>
-        <select id="saring-urut"></select>
-      </div>
-      <div>
-        <label>Tanpa Tag / Kata</label>
-        <div class="chip-baris" id="kecuali-chip"></div>
-        <div class="saring-baris">
-          <input class="tumbuh" id="kecuali-kata" type="text" placeholder="Kecualikan tag atau kata, pisahkan dengan koma">
-          <button type="button" class="tombol-garis" id="kecuali-reset">Reset</button>
-        </div>
-      </div>
-      <p class="hasil-info" id="hasil-info"></p>
     </section>
-    <div class="kisi-buku" id="kisi"></div>
-    <div id="sentinel" aria-hidden="true"></div>
 """
         extra = f'<script>window.RAK={{slug:{json.dumps(slug)},name:{json.dumps(label, ensure_ascii=False)},data:"../data/rak/{slug}.json"}};</script>'
         tulis_teks(
@@ -425,32 +439,70 @@ def bangun() -> None:
 
     # Halaman utama
     n_penulis = len(penulis_keluar)
+    istimewa = bangun_istimewa()
+    n_jj = istimewa["n"]
+    n_jj_teks = f"{n_jj:,}".replace(",", ".")
+    rak_jj = istimewa["rak"]
+    tautan_jj = [
+        ("penulis-favorit", "Penulis Favorit: 洛小湃", "Rak unggulan penulis favorit."),
+        ("modern", "Rak Modern", "Novel GL JJWXC berlatar modern."),
+        ("kuno", "Rak Kuno", "Novel GL JJWXC berlatar kuno."),
+        ("sejarah-fiktif", "Rak Sejarah Fiktif", "Novel GL JJWXC berlatar sejarah fiktif."),
+        ("fantasi-masa-depan", "Rak Fantasi & Masa Depan", "Novel GL JJWXC berlatar fantasi dan masa depan."),
+    ]
+    rak_jj_html = "".join(
+        "<a class=\"rak-tautan\" href=\"./istimewa/{slug}.html\"><span class=\"rak-atas\"><b>{nama}</b><em>{count} novel</em></span><span class=\"rak-desk\">{desk}</span></a>".format(
+            slug=html.escape(slug),
+            nama=html.escape(nama),
+            desk=html.escape(desk),
+            count=f"{rak_jj.get(slug, 0):,}".replace(",", "."),
+        )
+        for slug, nama, desk in tautan_jj
+    )
     body_index = f"""
     <section class="hero">
       <p class="kicker">Katalog novel GL</p>
       <h1 class="judul-besar">Pustaka Baihe</h1>
       <p class="lead">Cari rak tematik, lalu buka sinopsis lengkap tiap novel.</p>
       <div class="statistik">
-        <span><b>10.205</b> novel</span>
+        <span><b>10.205</b> novel 52shuku</span>
+        <span><b>{n_jj_teks}</b> novel JJWXC</span>
         <span><b>140</b> rak</span>
         <span><b>28</b> kelompok</span>
       </div>
       <nav class="pintu" aria-label="Pintasan katalog">
+        <a href="./istimewa.html"><span class="label">Istimewa</span><h2>Rak Istimewa</h2><p>Koleksi JJWXC GL yang terpisah.</p></a>
         <a href="./galeri.html"><span class="label">Galeri</span><h2>Galeri</h2><p>Semua 10.205 novel dalam satu rak.</p></a>
         <a href="./penulis.html"><span class="label">Penulis</span><h2>Penulis</h2><p>{n_penulis} penulis dengan tiga novel atau lebih.</p></a>
         <a href="./mirip.html"><span class="label">Mirip</span><h2>Cari Mirip</h2><p>Cari 40 novel terdekat dari tautan atau judul.</p></a>
       </nav>
+      <a class="pintu-istimewa" href="./istimewa.html">
+        <span class="kicker">Rak Istimewa</span>
+        <h2>Rak Istimewa: JJWXC GL</h2>
+        <p>{n_jj_teks} novel GL dari JJWXC, terpisah dari katalog 52shuku. Ketuk untuk membuka rak yang masih tertutup.</p>
+      </a>
     </section>
     <section class="alat">
       <label for="cari-rak"><b>Cari rak</b></label>
       <input class="cari-rak" id="cari-rak" type="search" placeholder="Cari rak, misalnya istana, kiamat, atau kontrak">
-      <div class="pil-baris">{''.join(pil_html)}</div>
+      <div class="pil-baris"><button type="button" class="pil" data-lompat="bagian-istimewa">Rak Istimewa: JJWXC GL</button>{''.join(pil_html)}</div>
     </section>
     <div class="bagian-alat">
       <button type="button" class="tombol-garis" id="buka-semua">Buka semua</button>
       <button type="button" class="tombol-garis" id="tutup-semua">Tutup semua</button>
     </div>
     <div id="daftar-bagian">
+      <section class="bagian" id="bagian-istimewa">
+        <button type="button" class="bagian-kepala" aria-expanded="false">
+          <span class="bagian-nomor">★</span>
+          <span><h2>Rak Istimewa: JJWXC GL</h2><p>{n_jj_teks} novel JJWXC yang tidak masuk katalog 52shuku. Rak unggulan penulis favorit, lalu rak menurut era.</p></span>
+          <span class="bagian-panah" aria-hidden="true">+</span>
+        </button>
+        <div class="bagian-isi">
+          <a class="rak-tautan" href="./istimewa.html"><span class="rak-atas"><b>Buka Rak Istimewa: JJWXC GL</b><em>{n_jj_teks} novel</em></span><span class="rak-desk">Cari judul, saring ketebalan, dan buka sinopsis lengkap koleksi JJWXC.</span></a>
+          {rak_jj_html}
+        </div>
+      </section>
       {''.join(bagian_html)}
     </div>
 """
@@ -615,7 +667,7 @@ def bangun() -> None:
         for rel, size in besar:
             print(f"  {rel} {size}")
 
-    print(f"Selesai: {len(buku)} novel, {len(rak_halaman)} rak, {len(penulis_keluar)} penulis")
+    print(f"Selesai: {len(buku)} novel, {len(rak_halaman)} rak, {len(penulis_keluar)} penulis, {n_jj} novel JJWXC")
 
 
 if __name__ == "__main__":

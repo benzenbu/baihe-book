@@ -18,6 +18,7 @@
     </a>
     <nav class="nav" aria-label="Navigasi utama">
         <a href="../index.html">Beranda</a>
+        <a href="../istimewa.html">Rak Istimewa</a>
         <a href="../galeri.html">Galeri</a>
         <a href="../penulis.html">Penulis</a>
         <a href="../mirip.html">Cari Mirip</a>
@@ -31,31 +32,40 @@
       <h1>Rak 22 · Amnesia &amp; Jati Diri Baru</h1>
       <p class="lead">Hilang ingatan, memulai hidup baru, dan masa lalu yang kembali menagih. · 254 novel</p>
     </div>
-    <section class="alat saring">
-      <div class="saring-baris">
-        <input class="tumbuh" id="cari" type="search" placeholder="Cari judul, penulis, atau tag di rak ini" aria-label="Cari di rak">
-        <button type="button" class="tombol" id="kocok">Kocok Sampul</button>
+    <section class="bagian" id="rak-lipat">
+      <button type="button" class="bagian-kepala" aria-expanded="false">
+        <span class="bagian-nomor">Rak</span>
+        <span><h2>Buka rak ini</h2><p>Ketuk untuk menampilkan 254 novel di rak ini.</p></span>
+        <span class="bagian-panah" aria-hidden="true">+</span>
+      </button>
+      <div class="bagian-isi">
+        <section class="alat saring">
+          <div class="saring-baris">
+            <input class="tumbuh" id="cari" type="search" placeholder="Cari judul, penulis, atau tag di rak ini" aria-label="Cari di rak">
+            <button type="button" class="tombol" id="kocok">Kocok Sampul</button>
+          </div>
+          <div class="saring-baris">
+            <label for="saring-halaman">Ketebalan</label>
+            <select id="saring-halaman"></select>
+            <label for="saring-status">Status</label>
+            <select id="saring-status"></select>
+            <label for="saring-urut">Urutan</label>
+            <select id="saring-urut"></select>
+          </div>
+          <div>
+            <label>Tanpa Tag / Kata</label>
+            <div class="chip-baris" id="kecuali-chip"></div>
+            <div class="saring-baris">
+              <input class="tumbuh" id="kecuali-kata" type="text" placeholder="Kecualikan tag atau kata, pisahkan dengan koma">
+              <button type="button" class="tombol-garis" id="kecuali-reset">Reset</button>
+            </div>
+          </div>
+          <p class="hasil-info" id="hasil-info"></p>
+        </section>
+        <div class="kisi-buku" id="kisi"></div>
+        <div id="sentinel" aria-hidden="true"></div>
       </div>
-      <div class="saring-baris">
-        <label for="saring-halaman">Ketebalan</label>
-        <select id="saring-halaman"></select>
-        <label for="saring-status">Status</label>
-        <select id="saring-status"></select>
-        <label for="saring-urut">Urutan</label>
-        <select id="saring-urut"></select>
-      </div>
-      <div>
-        <label>Tanpa Tag / Kata</label>
-        <div class="chip-baris" id="kecuali-chip"></div>
-        <div class="saring-baris">
-          <input class="tumbuh" id="kecuali-kata" type="text" placeholder="Kecualikan tag atau kata, pisahkan dengan koma">
-          <button type="button" class="tombol-garis" id="kecuali-reset">Reset</button>
-        </div>
-      </div>
-      <p class="hasil-info" id="hasil-info"></p>
     </section>
-    <div class="kisi-buku" id="kisi"></div>
-    <div id="sentinel" aria-hidden="true"></div>
 
   </main>
   <footer class="kaki">
@@ -63,7 +73,7 @@
       <div class="kaki-kisi">
         <section>
           <h2>Tentang Pustaka</h2>
-          <p>Pustaka Baihe adalah katalog baca yang rapi untuk 10.205 novel GL dari 52shuku, dengan rak tematik dan sinopsis Indonesia yang panjang.</p>
+          <p>Pustaka Baihe adalah katalog baca yang rapi untuk 10.205 novel GL dari 52shuku, dengan rak tematik dan sinopsis Indonesia yang panjang. Rak Istimewa JJWXC GL berdiri terpisah.</p>
           <span class="kaki-bahasa">🌐 Bahasa Indonesia</span>
         </section>
         <section>

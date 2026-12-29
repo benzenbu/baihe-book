@@ -52,7 +52,7 @@
         if (!q) {
           bagian.hidden = false;
           $all(".rak-tautan", bagian).forEach(function (t) { t.hidden = false; });
-          setBuka(bagian, bagian.id === "bagian-1");
+          setBuka(bagian, false);
         }
       });
     });

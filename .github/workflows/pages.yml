@@ -28,7 +28,7 @@ jobs:
       - name: Siapkan berkas situs
         run: |
           mkdir -p _site
-          cp -a index.html galeri.html penulis.html mirip.html robots.txt .nojekyll assets data rak _site/
+          cp -a index.html galeri.html penulis.html mirip.html istimewa.html robots.txt .nojekyll assets data rak istimewa _site/
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

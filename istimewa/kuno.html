@@ -7,7 +7,7 @@
   <title>Rak Kuno · Rak Istimewa · Pustaka Baihe</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/pustaka.css">
-  <script>window.ISTIMEWA={mode:"rak",akar:"..",slug:"kuno",data:"../data/istimewa/rak/kuno.json"};</script>
+  <script>window.ISTIMEWA={mode:"musim",akar:"..",slug:"kuno",musim:[{"slug": "kuno-musim-1", "data": "../data/istimewa/rak/kuno-musim-1.json"}, {"slug": "kuno-musim-2", "data": "../data/istimewa/rak/kuno-musim-2.json"}]};</script>
 </head>
 <body id="atas">
   <a class="lewati" href="#isi">Lewati ke isi</a>
@@ -30,8 +30,7 @@
       <p class="remah"><a href="../index.html">Beranda</a> · <a href="../istimewa.html">Rak Istimewa: JJWXC GL</a></p>
       <p class="kicker">Rak Istimewa</p>
       <h1>Rak Kuno</h1>
-      <p class="lead">Novel GL JJWXC berlatar kuno. · 901 novel. Rak tertutup saat halaman dibuka.</p>
-      
+      <p class="lead">Novel GL JJWXC berlatar kuno. · 1.035 novel. Rak ini dibagi menjadi musim. Setiap musim tertutup saat halaman dibuka.</p>
     </div>
     
     <section class="alat saring">
@@ -45,20 +44,43 @@
       <p class="hasil-info" id="hasil-info"></p>
     </section>
 
-    
-      <section class="bagian rak-jj" id="rak-kuno" data-rak="kuno" data-berkas="../data/istimewa/rak/kuno.json">
+    <div id="hasil-cari" hidden>
+      <div class="kisi-buku" id="kisi-cari"></div>
+      <div id="sentinel-cari" aria-hidden="true"></div>
+    </div>
+    <div class="bagian-alat">
+      <button type="button" class="tombol-garis" id="buka-semua">Buka semua</button>
+      <button type="button" class="tombol-garis" id="tutup-semua">Tutup semua</button>
+    </div>
+    <div id="daftar-rak-jj">
+      
+      <section class="bagian rak-jj" id="rak-kuno-musim-1" data-rak="kuno-musim-1" data-berkas="../data/istimewa/rak/kuno-musim-1.json">
         <button type="button" class="bagian-kepala" aria-expanded="false">
           <span class="bagian-nomor">JJ</span>
-          <span><h2>Rak Kuno</h2><p>Novel GL JJWXC berlatar kuno. · 901 novel</p></span>
+          <span><h2>Rak Kuno · Musim 1</h2><p>Musim ini tertutup saat halaman dibuka · 1.000 novel</p></span>
           <span class="bagian-panah" aria-hidden="true">+</span>
         </button>
         <div class="bagian-isi">
-          
-          <p class="hasil-info rak-info" id="info-kuno"></p>
-          <div class="kisi-buku" id="kisi-kuno"></div>
-          <div class="sentinel" id="sentinel-kuno" aria-hidden="true"></div>
+          <p class="lead"><a href="./kuno-musim-1.html">Buka halaman Rak Kuno · Musim 1</a></p>
+          <p class="hasil-info rak-info" id="info-kuno-musim-1"></p>
+          <div class="kisi-buku" id="kisi-kuno-musim-1"></div>
+          <div class="sentinel" id="sentinel-kuno-musim-1" aria-hidden="true"></div>
         </div>
       </section>
+      <section class="bagian rak-jj" id="rak-kuno-musim-2" data-rak="kuno-musim-2" data-berkas="../data/istimewa/rak/kuno-musim-2.json">
+        <button type="button" class="bagian-kepala" aria-expanded="false">
+          <span class="bagian-nomor">JJ</span>
+          <span><h2>Rak Kuno · Musim 2</h2><p>Musim ini tertutup saat halaman dibuka · 35 novel</p></span>
+          <span class="bagian-panah" aria-hidden="true">+</span>
+        </button>
+        <div class="bagian-isi">
+          <p class="lead"><a href="./kuno-musim-2.html">Buka halaman Rak Kuno · Musim 2</a></p>
+          <p class="hasil-info rak-info" id="info-kuno-musim-2"></p>
+          <div class="kisi-buku" id="kisi-kuno-musim-2"></div>
+          <div class="sentinel" id="sentinel-kuno-musim-2" aria-hidden="true"></div>
+        </div>
+      </section>
+    </div>
 
   </main>
   <footer class="kaki">

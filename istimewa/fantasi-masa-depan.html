@@ -7,7 +7,7 @@
   <title>Rak Fantasi &amp; Masa Depan · Rak Istimewa · Pustaka Baihe</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/pustaka.css">
-  <script>window.ISTIMEWA={mode:"rak",akar:"..",slug:"fantasi-masa-depan",data:"../data/istimewa/rak/fantasi-masa-depan.json"};</script>
+  <script>window.ISTIMEWA={mode:"musim",akar:"..",slug:"fantasi-masa-depan",musim:[{"slug": "fantasi-masa-depan-musim-1", "data": "../data/istimewa/rak/fantasi-masa-depan-musim-1.json"}]};</script>
 </head>
 <body id="atas">
   <a class="lewati" href="#isi">Lewati ke isi</a>
@@ -30,8 +30,7 @@
       <p class="remah"><a href="../index.html">Beranda</a> · <a href="../istimewa.html">Rak Istimewa: JJWXC GL</a></p>
       <p class="kicker">Rak Istimewa</p>
       <h1>Rak Fantasi &amp; Masa Depan</h1>
-      <p class="lead">Novel GL JJWXC berlatar fantasi dan masa depan. · 857 novel. Rak tertutup saat halaman dibuka.</p>
-      
+      <p class="lead">Novel GL JJWXC berlatar fantasi dan masa depan · 857 novel · 1 musim</p>
     </div>
     
     <section class="alat saring">
@@ -45,20 +44,27 @@
       <p class="hasil-info" id="hasil-info"></p>
     </section>
 
-    
-      <section class="bagian rak-jj" id="rak-fantasi-masa-depan" data-rak="fantasi-masa-depan" data-berkas="../data/istimewa/rak/fantasi-masa-depan.json">
+    <div id="hasil-cari" hidden>
+      <div class="kisi-buku" id="kisi-cari"></div>
+      <div id="sentinel-cari" aria-hidden="true"></div>
+    </div>
+    <div class="bagian-alat">
+      <button type="button" class="tombol-garis" id="buka-semua">Buka semua</button>
+      <button type="button" class="tombol-garis" id="tutup-semua">Tutup semua</button>
+    </div>
+    <div id="daftar-rak-jj">
+      
+      <section class="bagian rak-jj rak-musim-pintu" id="rak-fantasi-masa-depan" data-rak="fantasi-masa-depan" data-musim="1">
         <button type="button" class="bagian-kepala" aria-expanded="false">
           <span class="bagian-nomor">JJ</span>
-          <span><h2>Rak Fantasi &amp; Masa Depan</h2><p>Novel GL JJWXC berlatar fantasi dan masa depan. · 857 novel</p></span>
+          <span><h2>Rak Fantasi &amp; Masa Depan</h2><p>Novel GL JJWXC berlatar fantasi dan masa depan<span class="rak-jj-jumlah">857 novel · 1 musim</span></p></span>
           <span class="bagian-panah" aria-hidden="true">+</span>
         </button>
         <div class="bagian-isi">
-          
-          <p class="hasil-info rak-info" id="info-fantasi-masa-depan"></p>
-          <div class="kisi-buku" id="kisi-fantasi-masa-depan"></div>
-          <div class="sentinel" id="sentinel-fantasi-masa-depan" aria-hidden="true"></div>
+          <div class="musim-daftar"><a class="musim-baris" href="./fantasi-masa-depan-musim-1.html" aria-label="Rak Fantasi &amp; Masa Depan · Musim 1, 857 novel, peringkat 1–857"><b>Musim 1</b><span class="musim-peringkat">Peringkat 1–857</span><em>857 novel</em></a></div>
         </div>
       </section>
+    </div>
 
   </main>
   <footer class="kaki">

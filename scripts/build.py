@@ -101,7 +101,8 @@ def kaki(root: str) -> str:
           <h2>Situs Kita</h2>
           <ul>
             <li><a href="https://benzenbu.github.io/baihe-book/">Pustaka Baihe</a></li>
-            <li><a href="https://benzenbu.github.io/baihe-bingo/">Pustaka &amp; Game 52shuku</a></li>
+            <li><a href="https://benzenbu.github.io/baihe-arsip/">Arsip Baihe</a></li>
+            <li><a href="https://benzenbu.github.io/baihe-bingo/">Baihe Bingo</a></li>
             <li><a href="https://www.52shuku.net/gl/">52shuku.net (GL)</a></li>
           </ul>
         </section>

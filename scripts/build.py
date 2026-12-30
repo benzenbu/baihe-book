@@ -445,12 +445,13 @@ def bangun() -> None:
     n_jj_teks = f"{n_jj:,}".replace(",", ".")
     rak_jj = istimewa["rak"]
     tautan_jj = [
-        ("penulis-favorit", "Penulis Favorit: 洛小湃", "Rak unggulan penulis favorit."),
-        ("modern", "Rak Modern", "Novel GL JJWXC berlatar modern."),
-        ("kuno", "Rak Kuno", "Novel GL JJWXC berlatar kuno."),
-        ("sejarah-fiktif", "Rak Sejarah Fiktif", "Novel GL JJWXC berlatar sejarah fiktif."),
-        ("fantasi-masa-depan", "Rak Fantasi & Masa Depan", "Novel GL JJWXC berlatar fantasi dan masa depan."),
+        ("penulis-favorit", "Penulis Favorit: 洛小湃", "Karya penulis favorit di JJWXC"),
+        ("modern", "Rak Modern", "Novel GL JJWXC berlatar modern"),
+        ("sejarah-fiktif", "Rak Sejarah Fiktif", "Novel GL JJWXC berlatar sejarah fiktif"),
+        ("fantasi-masa-depan", "Rak Fantasi & Masa Depan", "Novel GL JJWXC berlatar fantasi dan masa depan"),
+        ("kuno", "Rak Kuno", "Novel GL JJWXC berlatar kuno"),
     ]
+    tautan_jj = tautan_jj[:1] + sorted(tautan_jj[1:], key=lambda t: -rak_jj.get(t[0], 0))
     rak_jj_html = "".join(
         "<a class=\"rak-tautan\" href=\"./istimewa/{slug}.html\"><span class=\"rak-atas\"><b>{nama}</b><em>{count} novel</em></span><span class=\"rak-desk\">{desk}</span></a>".format(
             slug=html.escape(slug),

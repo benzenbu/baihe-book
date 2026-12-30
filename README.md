@@ -7,7 +7,7 @@ Situs terbit di [https://benzenbu.github.io/baihe-book/](https://benzenbu.github
 ## Isi
 
 - Beranda dengan 28 kelompok dan 140 rak tematik
-- Rak Istimewa: JJWXC GL, koleksi terpisah 35.181 novel
+- Rak Istimewa: JJWXC GL, koleksi terpisah 37.119 novel
 - Galeri seluruh 10.205 novel unik
 - Etalase penulis
 - Cari novel mirip

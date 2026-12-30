@@ -384,6 +384,7 @@
   }
 
   function tambahCari() {
+    if (modeTag() && tagMenyaring()) return;
     var kisi = P.$("#kisi-cari");
     if (!kisi) return;
     var potong = hasilCari.slice(sudahCari, sudahCari + BATAS);
@@ -392,6 +393,7 @@
   }
 
   function terapkanSaring() {
+    if (modeTag() && tagMenyaring()) { terapkanTag(); return; }
     var perluCari = (cfg.mode === "hub" || cfg.mode === "musim") && (kueri || filterHalaman !== "semua");
     if (perluCari) {
       muatCari().then(gambarCari).catch(function () {
@@ -451,4 +453,195 @@
     }, { rootMargin: "600px" });
     pengamatCari.observe(sentinelCari);
   }
+
+  /* ---- Saringan tag dan urutan (hanya halaman utama Rak Istimewa) ---- */
+  var HALAMAN_TAG = 50;
+  var tagAktif = "";
+  var urutan = "bawaan";
+  var indeksTag = null;
+  var indeksJanji = null;
+  var hasilTag = [];
+  var sudahTag = 0;
+  var versiTag = 0;
+
+  function modeTag() {
+    return cfg.mode === "hub" && Boolean(P.$("#saring-tag"));
+  }
+
+  function tagMenyaring() {
+    return Boolean(tagAktif) || urutan !== "bawaan";
+  }
+
+  function muatIndeksTag() {
+    if (indeksTag) return Promise.resolve(indeksTag);
+    if (indeksJanji) return indeksJanji;
+    indeksJanji = P.ambilJson(jalur("data/istimewa/tag-indeks.json")).then(function (data) {
+      var tag = data.tag || [];
+      indeksTag = (data.buku || []).map(function (r, urut) {
+        return {
+          i: r[0], z: r[1], t: r[2], a: r[3],
+          g: (r[4] || []).map(function (k) { return tag[k]; }),
+          f: r[5] || 0, sc: r[6] || 0, p: r[7] || 0,
+          r: (data.rak || [])[r[8]] || "",
+          d: r[9] || 0, cv: r[10] || "", s: r[11] || "",
+          urut: urut
+        };
+      });
+      return indeksTag;
+    }).catch(function (err) {
+      indeksJanji = null;
+      throw err;
+    });
+    return indeksJanji;
+  }
+
+  function urutkanTag(daftar) {
+    var salin = daftar.slice();
+    if (urutan === "favorit") {
+      salin.sort(function (x, y) { return (y.f - x.f) || (y.sc - x.sc) || (x.urut - y.urut); });
+    } else if (urutan === "skor") {
+      salin.sort(function (x, y) { return (y.sc - x.sc) || (y.f - x.f) || (x.urut - y.urut); });
+    }
+    return salin;
+  }
+
+  function cocokTag(b) {
+    if (tagAktif && (b.g || []).indexOf(tagAktif) === -1) return false;
+    return cocok(b);
+  }
+
+  function tandaiKontrolTag() {
+    P.$all("#tag-chip .tag-chip").forEach(function (chip) {
+      chip.setAttribute("aria-pressed", chip.getAttribute("data-tag") === tagAktif ? "true" : "false");
+    });
+    var pilih = P.$("#saring-tag-pilih");
+    if (pilih && pilih.value !== tagAktif) pilih.value = tagAktif;
+    var urutEl = P.$("#saring-urut");
+    if (urutEl && urutEl.value !== urutan) urutEl.value = urutan;
+    var hapus = P.$("#hapus-saring");
+    if (hapus) hapus.hidden = !(tagMenyaring() || kueri || filterHalaman !== "semua");
+  }
+
+  function sembunyikanRak(sembunyi) {
+    var daftarRak = P.$("#daftar-rak-jj");
+    var alat = document.querySelector(".bagian-alat");
+    if (daftarRak) daftarRak.hidden = sembunyi;
+    if (alat) alat.hidden = sembunyi;
+  }
+
+  function gambarTag() {
+    var box = P.$("#hasil-cari");
+    var kisi = P.$("#kisi-cari");
+    var info = P.$("#hasil-info");
+    var lagi = P.$("#muat-lagi-baris");
+    if (!box || !kisi) return;
+    box.hidden = false;
+    sembunyikanRak(true);
+    hasilTag = urutkanTag((indeksTag || []).filter(cocokTag));
+    sudahTag = 0;
+    kisi.innerHTML = "";
+    if (!hasilTag.length) {
+      var kosong = document.createElement("div");
+      kosong.className = "kosong";
+      kosong.textContent = "Tidak ada novel yang cocok dengan saringan ini.";
+      kisi.appendChild(kosong);
+    } else {
+      tambahTag();
+    }
+    perbaruiInfoTag();
+    if (lagi && !hasilTag.length) lagi.hidden = true;
+  }
+
+  function tambahTag() {
+    var kisi = P.$("#kisi-cari");
+    if (!kisi) return;
+    var potong = hasilTag.slice(sudahTag, sudahTag + HALAMAN_TAG);
+    potong.forEach(function (b) { kisi.appendChild(buatKartu(b)); });
+    sudahTag += potong.length;
+    perbaruiInfoTag();
+  }
+
+  function perbaruiInfoTag() {
+    var info = P.$("#hasil-info");
+    var lagi = P.$("#muat-lagi-baris");
+    var bagian = [];
+    if (tagAktif) bagian.push("tag \u201c" + tagAktif + "\u201d");
+    if (urutan === "favorit") bagian.push("paling banyak disukai");
+    if (urutan === "skor") bagian.push("skor tertinggi");
+    if (info) {
+      info.textContent = "Menampilkan " + P.angka(sudahTag) + " dari " + P.angka(hasilTag.length) + " novel" +
+        (bagian.length ? " \u00b7 " + bagian.join(" \u00b7 ") : "");
+    }
+    if (lagi) lagi.hidden = sudahTag >= hasilTag.length;
+  }
+
+  function terapkanTag() {
+    tandaiKontrolTag();
+    var lagi = P.$("#muat-lagi-baris");
+    if (!tagMenyaring()) {
+      if (lagi) lagi.hidden = true;
+      sembunyikanRak(false);
+      versiTag++;
+      terapkanSaring();
+      return;
+    }
+    var versi = ++versiTag;
+    var info = P.$("#hasil-info");
+    if (!indeksTag && info) info.textContent = "Memuat daftar tag\u2026";
+    muatIndeksTag().then(function () {
+      if (versi !== versiTag) return;
+      gambarTag();
+    }).catch(function (err) {
+      if (info) info.textContent = "Daftar tag gagal dimuat. Coba lagi.";
+      console.error(err);
+    });
+  }
+
+  function pilihTag(tag) {
+    tagAktif = (tagAktif === tag) ? "" : (tag || "");
+    terapkanTag();
+  }
+
+  if (modeTag()) {
+    P.$all("#tag-chip .tag-chip").forEach(function (chip) {
+      chip.addEventListener("click", function () { pilihTag(chip.getAttribute("data-tag")); });
+    });
+    var pilihTagEl = P.$("#saring-tag-pilih");
+    if (pilihTagEl) pilihTagEl.addEventListener("change", function () {
+      tagAktif = pilihTagEl.value || "";
+      terapkanTag();
+    });
+    var urutEl = P.$("#saring-urut");
+    if (urutEl) urutEl.addEventListener("change", function () {
+      urutan = urutEl.value || "bawaan";
+      terapkanTag();
+    });
+    var hapusEl = P.$("#hapus-saring");
+    if (hapusEl) hapusEl.addEventListener("click", function () {
+      tagAktif = "";
+      urutan = "bawaan";
+      kueri = "";
+      filterHalaman = "semua";
+      var cariEl = P.$("#cari");
+      if (cariEl) cariEl.value = "";
+      var halEl = P.$("#saring-halaman");
+      if (halEl) halEl.value = "semua";
+      terapkanTag();
+    });
+    var lagiEl = P.$("#muat-lagi");
+    if (lagiEl) lagiEl.addEventListener("click", function () { tambahTag(); });
+
+    // Saat tag atau urutan aktif, pencarian dan ketebalan ikut menyaring daftar yang sama.
+    var cariTag = P.$("#cari");
+    if (cariTag) cariTag.addEventListener("input", function () {
+      if (tagMenyaring()) terapkanTag();
+      else tandaiKontrolTag();
+    });
+    var halTag = P.$("#saring-halaman");
+    if (halTag) halTag.addEventListener("change", function () {
+      if (tagMenyaring()) terapkanTag();
+      else tandaiKontrolTag();
+    });
+  }
+
 })();

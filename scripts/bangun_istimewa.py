@@ -209,7 +209,7 @@ def kerangka(*, title: str, aktif: str, root: str, body: str, extra_head: str = 
 """
 
 
-def saring_html(placeholder: str) -> str:
+def saring_html(placeholder: str, tambahan: str = "") -> str:
     return f"""
     <section class="alat saring">
       <div class="saring-baris">
@@ -218,7 +218,7 @@ def saring_html(placeholder: str) -> str:
       <div class="saring-baris">
         <label for="saring-halaman">Ketebalan</label>
         <select id="saring-halaman"></select>
-      </div>
+      </div>{(chr(10) + tambahan) if tambahan else ""}
       <p class="hasil-info" id="hasil-info"></p>
     </section>
 """
@@ -282,6 +282,96 @@ def pecah_musim(slug: str, nama: str, isi: list[dict]) -> list[dict]:
             "nomor": nomor,
         })
     return musim
+
+
+TAG_CHIP = 15
+
+
+def tulis_indeks_tag(data_dir: Path) -> dict:
+    """Indeks ringkas untuk saringan tag dan urutan di halaman utama Rak Istimewa.
+
+    Baris buku: [id, judul_zh, judul_id, penulis, [indeks tag], favorit, skor,
+    halaman, indeks rak/musim, ember detail, sampul, status].
+    Urutan baris sama dengan urutan bawaan (skor, lalu favorit).
+    """
+    from collections import Counter
+
+    buku = []
+    rak_urut: list[str] = []
+    for berkas in sorted((data_dir / "rak").glob("*.json")):
+        with berkas.open("r", encoding="utf-8") as fh:
+            isi = json.load(fh)
+        for b in isi.get("buku") or []:
+            buku.append(b)
+            if b.get("r") and b["r"] not in rak_urut:
+                rak_urut.append(b["r"])
+    buku.sort(key=lambda b: (-int(b.get("sc") or 0), -int(b.get("f") or 0), str(b.get("i") or "")))
+
+    hitung: Counter = Counter()
+    for b in buku:
+        for t in set(b.get("g") or []):
+            if t:
+                hitung[t] += 1
+    tag_urut = sorted(hitung, key=lambda t: (-hitung[t], t))
+    tag_idx = {t: i for i, t in enumerate(tag_urut)}
+    rak_idx = {r: i for i, r in enumerate(rak_urut)}
+
+    baris = []
+    for b in buku:
+        baris.append([
+            str(b.get("i") or ""),
+            b.get("z") or "",
+            b.get("t") or "",
+            b.get("a") or "",
+            [tag_idx[t] for t in dict.fromkeys(b.get("g") or []) if t],
+            int(b.get("f") or 0),
+            int(b.get("sc") or 0),
+            int(b.get("p") or 0),
+            rak_idx.get(b.get("r") or "", -1),
+            int(b.get("d") or 0),
+            b.get("cv") or "",
+            b.get("s") or "",
+        ])
+    indeks = {
+        "n": len(baris),
+        "tag": tag_urut,
+        "jumlah": [hitung[t] for t in tag_urut],
+        "rak": rak_urut,
+        "buku": baris,
+    }
+    tulis_json(data_dir / "tag-indeks.json", indeks)
+    return {"tag": tag_urut, "jumlah": [hitung[t] for t in tag_urut], "n": len(baris)}
+
+
+def tag_html(info: dict) -> str:
+    tag = info.get("tag") or []
+    jumlah = info.get("jumlah") or []
+    chip = []
+    for t, n in list(zip(tag, jumlah))[:TAG_CHIP]:
+        chip.append(
+            f'<button type="button" class="chip tag-chip" data-tag="{html.escape(t)}" aria-pressed="false">'
+            f'{html.escape(t)} <span class="tag-jumlah">{angka(n)}</span></button>'
+        )
+    opsi = ['<option value="">Semua tag</option>']
+    for t, n in zip(tag, jumlah):
+        opsi.append(f'<option value="{html.escape(t)}">{html.escape(t)} ({angka(n)})</option>')
+    return f"""      <div class="saring-tag" id="saring-tag">
+        <p class="saring-judul">Tag populer</p>
+        <div class="chip-baris tag-chip-baris" id="tag-chip">{''.join(chip)}</div>
+      </div>
+      <div class="saring-baris">
+        <label for="saring-tag-pilih">Semua tag</label>
+        <select id="saring-tag-pilih">{''.join(opsi)}</select>
+      </div>
+      <div class="saring-baris">
+        <label for="saring-urut">Urutkan</label>
+        <select id="saring-urut">
+          <option value="bawaan">Default</option>
+          <option value="favorit">Paling banyak disukai</option>
+          <option value="skor">Skor tertinggi</option>
+        </select>
+        <button type="button" class="tombol-garis tombol-kecil" id="hapus-saring" hidden>Hapus saringan</button>
+      </div>"""
 
 
 def bangun_istimewa() -> dict:
@@ -400,6 +490,7 @@ def bangun_istimewa() -> dict:
         "rak": rak_meta,
     }
     tulis_json(data_dir / "manifest.json", manifest)
+    info_tag = tulis_indeks_tag(data_dir)
 
     extra_hub = '<script>window.ISTIMEWA={mode:"hub",akar:"."};</script>'
     rak_html = []
@@ -432,10 +523,13 @@ def bangun_istimewa() -> dict:
       <h1>Rak Istimewa: JJWXC GL</h1>
       <p class="lead">{angka(len(unik))} novel GL dari JJWXC yang tidak masuk katalog 52shuku. Ketuk rak untuk membukanya. Rak yang panjang dibagi menjadi musim. Sinopsis dimuat saat buku dibuka.</p>
     </div>
-    {saring_html("Cari judul Tionghoa, judul Indonesia, penulis, atau tag")}
+    {saring_html("Cari judul Tionghoa, judul Indonesia, penulis, atau tag", tag_html(info_tag))}
     <div id="hasil-cari" hidden>
       <div class="kisi-buku" id="kisi-cari"></div>
       <div id="sentinel-cari" aria-hidden="true"></div>
+      <div class="muat-lagi-baris" id="muat-lagi-baris" hidden>
+        <button type="button" class="tombol-garis" id="muat-lagi">Muat lagi</button>
+      </div>
     </div>
     <div class="bagian-alat">
       <button type="button" class="tombol-garis" id="buka-semua">Buka semua</button>
